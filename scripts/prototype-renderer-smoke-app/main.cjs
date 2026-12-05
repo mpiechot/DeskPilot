@@ -482,6 +482,7 @@ async function runElectronSmoke() {
       const shellMetadata = navigation?.querySelector('[data-shell-meta]');
       const browserPilotIcon = browserPilotButton?.querySelector('[data-icon="browser-pilot"]');
       const shellBrand = shell?.querySelector(':scope > .pilotNavigationBrand');
+      const shellBrandIcon = shellBrand?.querySelector("img");
       const navigationStyle = navigation ? getComputedStyle(navigation) : null;
       const contentStyle = shellContent ? getComputedStyle(shellContent) : null;
 
@@ -555,7 +556,7 @@ async function runElectronSmoke() {
           shellMetadata?.textContent?.includes("v1.1.0") &&
           shellMetadata?.textContent?.includes("Development"),
         brandOutsideNavigation:
-          shellBrand?.textContent?.trim() === "DP" &&
+          Boolean(shellBrandIcon?.complete && shellBrandIcon.naturalWidth === 128) &&
           !navigation?.contains(shellBrand),
         navigationVisuallySeparated:
           Boolean(navigationStyle && contentStyle) &&

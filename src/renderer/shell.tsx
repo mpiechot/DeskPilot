@@ -1,5 +1,6 @@
 import { Info, Keyboard, Lightbulb, Settings } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import deskPilotBrandUrl from "../../browser-extension/icons/deskpilot-128.png?url";
 import {
   themeToCssCustomProperties,
   type ResolvedTheme,
@@ -53,7 +54,7 @@ export function ThemeIcon({ assetId }: { assetId: ThemeAssetId }) {
     return <BrowserPilotIcon />;
   }
 
-  return <span aria-hidden="true">DP</span>;
+  return <img src={deskPilotBrandUrl} alt="" width={48} height={48} />;
 }
 
 function PilotNavigationIcon({ id, assets }: { id: PilotId; assets: ThemeAssets }) {

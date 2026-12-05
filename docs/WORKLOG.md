@@ -1447,3 +1447,11 @@ Limits / current status:
 
 Next recommended step:
 - User decision on the name shortlist (Tabtory recommended). After a decision: secure the domains, run the formal trademark search, then plan the rename as its own work package (app title, installer, tray, monogram, GitHub repo, extension, sub-brand family).
+
+### 2026-12-05 - Violet navigation arrow
+
+- Imported the selected `Mondao_Navigationspfeil_Violett.png` unchanged from the design chat. `npm run icons:generate` rotates it 25° clockwise, centers it on a transparent square and exports PNGs and a matching multi-resolution ICO at 16, 20, 24, 32, 40, 48, 64, 128 and 256 px.
+- Replaced the DP monogram in DeskPilotShell. The window and tray use the existing PNG paths, which the browser extension also uses. NSIS uses the same ICO for the application, installer and uninstaller.
+- Checked draft working PR #55 and the staging tip `5552db4`. Built the local unsigned installer from staging plus the icon change so it includes the three existing DesktopPilot and OAuth commits. Rebuild that combination with `npm run package:windows -- --publish never`.
+- Ran lint, the prototype and storage suites, and the installer asset checks. Verified the icon sizes embedded in the application and installer EXEs. The staging renderer smoke test passes and logs an unmocked `services:list` IPC call from the existing test fixture.
+- The installer was built for local use. An installed Windows taskbar check and a live Google OAuth connection remain unverified.

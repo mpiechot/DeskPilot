@@ -80,6 +80,8 @@
       "artifactName": "DeskPilot-Setup-${version}.${ext}"
     },
     "nsis": {
+      "installerIcon": "assets/deskpilot.ico",
+      "uninstallerIcon": "assets/deskpilot.ico",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
