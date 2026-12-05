@@ -76,3 +76,12 @@ test("theme CSS variables contain presentation only and exclude responsive geome
     false
   );
 });
+
+
+test("dark theme overrides every color, surface and border family", async () => {
+  const { darkTheme, availableThemes } = await import("../src/renderer/theme.js");
+  assert.equal(availableThemes.length, 2);
+  assert.equal(darkTheme.presentation["surface-canvas"], "#111118");
+  assert.equal(darkTheme.presentation["border-accent"], "#bf40ff");
+  assert.deepEqual(Object.keys(darkTheme.presentation).sort(), Object.keys(defaultTheme.presentation).sort());
+});

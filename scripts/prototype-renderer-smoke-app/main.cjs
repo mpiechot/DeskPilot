@@ -492,7 +492,9 @@ async function runElectronSmoke() {
       setTimeout(() => {
         const desktopPilotReachable =
           destinationIsVisible("desktop") &&
-          document.querySelector('[data-pilot-empty-state="desktop"]')?.textContent.includes("DesktopPilot");
+          Boolean(document.querySelector('.desktopDashboard .desktopShortcuts')) &&
+          Boolean(document.querySelector('.desktopDashboard .desktopServices table')) &&
+          Boolean(document.querySelector('.desktopDashboard .desktopReserved'));
         environmentPilotButton?.click();
         setTimeout(() => {
           const environmentPilotReachable =
@@ -515,7 +517,7 @@ async function runElectronSmoke() {
               const themeSelectionAvailable =
                 themeSelect?.value === "default" &&
                 themeSelect?.disabled === false &&
-                themeSelect?.options.length === 1 &&
+                themeSelect?.options.length === 2 &&
                 activeThemeDescription?.getAttribute("data-active-theme") === "default";
               const defaultThemeApplied =
                 shell?.getAttribute("data-theme") === "default" &&
@@ -2071,7 +2073,7 @@ async function runElectronSmoke() {
   assert(shellNavigationResult.browserPilotUsesCustomStyleableIcon, "Expected BrowserPilot to use a custom currentColor SVG icon");
   assert(shellNavigationResult.browserPilotSelected, "Expected BrowserPilot to be the selected default Pilot");
   assert(shellNavigationResult.browserPilotReachable, "Expected the BrowserPilot content surface to be reachable");
-  assert(shellNavigationResult.desktopPilotReachable, "Expected DesktopPilot to render its development empty state");
+  assert(shellNavigationResult.desktopPilotReachable, "Expected DesktopPilot to render its three-region dashboard");
   assert(shellNavigationResult.environmentPilotReachable, "Expected EnvironmentPilot to render its development empty state");
   assert(shellNavigationResult.settingsReachable, "Expected Settings to render inside the shared Shell content region");
   assert(shellNavigationResult.themeSelectionAvailable, "Expected Settings to expose the active Default Theme selection");

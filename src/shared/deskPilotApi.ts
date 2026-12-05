@@ -1,7 +1,12 @@
 import type { SessionCategory } from "./sessions.js";
 import type { CategoryIconName } from "./categoryIcons.js";
 
+import type { BookingServiceConfig, ServiceState } from "./services.js";
+
 export type DeskPilotApi = {
+  listServices: () => Promise<ServiceState[]>;
+  updateBookingService: (config: BookingServiceConfig) => Promise<ServiceState>;
+  runBookingService: () => Promise<ServiceState>;
   version: string;
   updateStatus: () => Promise<AppUpdateStatus>;
   openAvailableUpdate: () => Promise<AppUpdateStatus>;

@@ -213,3 +213,8 @@ Current installer artifact:
 - `dist-installer/DeskPilot-Setup-1.1.0.exe`
 - unsigned by design until a code-signing certificate is supplied
 - publishing a matching GitHub Release remains a separate explicit operation
+
+
+## DesktopPilot — initial dashboard
+
+Three simultaneously visible regions: shortcuts/keypad (future), Services (initial booking synchronization and rule-based scheduling), and a reserved empty region. Next: validate the touch geometry and OAuth flow, then add hardware-independent shortcut mapping. Group bookings, cancellations and an interactive OAuth setup flow remain follow-up work.

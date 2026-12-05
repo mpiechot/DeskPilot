@@ -1447,3 +1447,12 @@ Limits / current status:
 
 Next recommended step:
 - User decision on the name shortlist (Tabtory recommended). After a decision: secure the domains, run the formal trademark search, then plan the rename as its own work package (app title, installer, tray, monogram, GitHub repo, extension, sub-brand family).
+
+
+## 2026-12-05 — DesktopPilot dashboard and services
+
+- Added neon-violet light/dark theme tokens and persistent theme selection.
+- Replaced DesktopPilot placeholder with fixed three-region layout, compact Services table and modal scheduling configuration.
+- Added local main-process booking scheduler, Gmail header filtering, durable booking aggregation and Google Calendar upsert. No personal recipient or credentials are committed. Service remains disabled until configured locally.
+- Added parser/schedule tests and updated renderer smoke expectations. Full local build, lint, Electron smoke and live OAuth verification could not be executed from the remote GitHub editing environment; run them before packaging.
+- Next: verify on the actual touch display, configure OAuth in an isolated test calendar, confirm group booking/cancellation formats; later design keypad mapping and the reserved region.

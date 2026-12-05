@@ -64,11 +64,13 @@ import {
 } from "./storageStartupFailure.js";
 import { AppUpdateService } from "./appUpdate.js";
 import { createTrayIcon } from "./trayIcon.js";
+import { BookingService } from "./bookingService.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "../..");
 
 let mainWindow: BrowserWindow | null = null;
+let bookingService: BookingService | null = null;
 let tray: Tray | null = null;
 let isQuitting = false;
 let isStorageInitialized = false;
@@ -170,6 +172,7 @@ function createMainWindow(): void {
 
 function beginQuit(): void {
   isQuitting = true;
+  bookingService?.stop();
   if (bridgeServer?.listening) {
     bridgeServer.close();
   }
@@ -344,6 +347,12 @@ if (!hasSingleInstanceLock) {
     }
 
     const activeDataProfile = getDataProfileInfo();
+    const services = new BookingService(activeDataProfile.storageDirectory);
+    bookingService = services;
+    ipcMain.handle("services:list", () => services.list());
+    ipcMain.handle("services:update-booking", (_event, config) => services.update(config));
+    ipcMain.handle("services:run-booking", () => services.run());
+    services.start();
     const appUpdateService = new AppUpdateService({
       currentVersion: app.getVersion(),
       enabled: app.isPackaged,

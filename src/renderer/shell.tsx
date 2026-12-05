@@ -1,4 +1,5 @@
 import { Info, Keyboard, Lightbulb, Settings } from "lucide-react";
+import { DesktopPilot } from "./DesktopPilot";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
   themeToCssCustomProperties,
@@ -226,12 +227,7 @@ export function DeskPilotShell({
           {children}
         </div>
         <div hidden={activeDestination !== "desktop"} data-shell-destination="desktop">
-          <PilotEmptyState
-            id="desktop"
-            title="DesktopPilot"
-            description="Desktop hotkeys and workflow actions will be configured here in a later step."
-            assets={theme.assets}
-          />
+          <DesktopPilot />
         </div>
         <div hidden={activeDestination !== "environment"} data-shell-destination="environment">
           <PilotEmptyState

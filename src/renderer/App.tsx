@@ -2898,10 +2898,15 @@ function App() {
   const [operationMessage, setOperationMessage] = useState("");
   const [layoutMode, setLayoutMode] = useState<WindowPreferences["layoutMode"]>("standard");
   const [storageRestoreResult, setStorageRestoreResult] = useState<StorageRestoreResult | null>(null);
-  const [activeThemeId, setActiveThemeId] = useState(defaultTheme.id);
+  const [activeThemeId, setActiveThemeId] = useState(() => {
+    try { return localStorage.getItem("deskpilot.theme") ?? defaultTheme.id; }
+    catch { return defaultTheme.id; }
+  });
   const activeTheme = availableThemes.find((theme) => theme.id === activeThemeId) ?? defaultTheme;
 
   useEffect(() => {
+    try { localStorage.setItem("deskpilot.theme", activeTheme.id); } catch { /* storage unavailable */ }
+    document.documentElement.style.colorScheme = activeTheme.id === "dark" ? "dark" : "light";
     for (const [property, value] of Object.entries(themeToCssCustomProperties(activeTheme))) {
       document.documentElement.style.setProperty(property, value);
     }
