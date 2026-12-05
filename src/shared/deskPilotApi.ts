@@ -1,9 +1,13 @@
 import type { SessionCategory } from "./sessions.js";
 import type { CategoryIconName } from "./categoryIcons.js";
 
-import type { BookingServiceConfig, ServiceState } from "./services.js";
+import type { BookingServiceConfig, ServiceState, GoogleConnection, GoogleClientInput } from "./services.js";
 
 export type DeskPilotApi = {
+  googleConnection: () => Promise<GoogleConnection>;
+  connectGoogle: (input: GoogleClientInput) => Promise<GoogleConnection>;
+  cancelGoogle: () => Promise<void>;
+  disconnectGoogle: () => Promise<GoogleConnection>;
   listServices: () => Promise<ServiceState[]>;
   updateBookingService: (config: BookingServiceConfig) => Promise<ServiceState>;
   runBookingService: () => Promise<ServiceState>;

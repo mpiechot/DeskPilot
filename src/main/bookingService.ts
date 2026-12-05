@@ -33,26 +33,6 @@ async function google<T>(url: string, token: string, signal: AbortSignal, init: 
   return await response.json() as T;
 }
 
-function credentialsReady(): boolean {
-  return Boolean(process.env.DESKPILOT_GOOGLE_CLIENT_ID && process.env.DESKPILOT_GOOGLE_CLIENT_SECRET && process.env.DESKPILOT_GOOGLE_REFRESH_TOKEN);
-}
-async function accessToken(signal: AbortSignal): Promise<string> {
-  const response = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    body: new URLSearchParams({
-      client_id: process.env.DESKPILOT_GOOGLE_CLIENT_ID ?? "",
-      client_secret: process.env.DESKPILOT_GOOGLE_CLIENT_SECRET ?? "",
-      refresh_token: process.env.DESKPILOT_GOOGLE_REFRESH_TOKEN ?? "",
-      grant_type: "refresh_token"
-    }),
-    signal: AbortSignal.any([signal, AbortSignal.timeout(30000)])
-  });
-  if (!response.ok) throw new Error("Google OAuth refresh failed (" + response.status + ").");
-  const result = await response.json() as { access_token?: string };
-  if (!result.access_token) throw new Error("Google did not return an access token.");
-  return result.access_token;
-}
-
 export class BookingService {
   private readonly file: string;
   private store: Store = { config: structuredClone(defaultBookingServiceConfig), ledger: {} };
@@ -63,7 +43,7 @@ export class BookingService {
   private state: ServiceState;
   private storageError = false;
 
-  constructor(directory: string) {
+  constructor(directory: string, private readonly oauth: { readonly ready: boolean; accessToken(signal: AbortSignal): Promise<string> }) {
     this.file = path.join(directory, "desktop-services.json");
     this.state = { id: "hobbyhimmel-calendar", name: "Hobbyhimmel Calendar Sync", config: this.store.config, status: "disabled", lastRun: null, message: "" };
     try {
@@ -87,9 +67,15 @@ export class BookingService {
 
   private refreshState(): void {
     const config = this.store.config;
-    const ready = Boolean(config.recipient && credentialsReady());
+    const ready = Boolean(config.recipient && this.oauth.ready);
     this.state = { ...this.state, config, status: !config.enabled ? "disabled" : !ready ? "unconfigured" : "idle",
       message: !config.enabled ? "Disabled." : !ready ? "Set recipient and local Google OAuth credentials." : "Ready." };
+  }
+  connectionChanged(): void {
+    this.controller?.abort();
+    this.lastAttempt = 0;
+    this.startupAttempted = false;
+    if (!this.storageError) this.refreshState();
   }
   list(): ServiceState[] { return [this.state]; }
   update(config: BookingServiceConfig): ServiceState {
@@ -117,14 +103,14 @@ export class BookingService {
   }
   private async tick(): Promise<void> {
     const { config } = this.store;
-    if (this.storageError || !config.enabled || !config.recipient || !credentialsReady() || this.controller) return;
+    if (this.storageError || !config.enabled || !config.recipient || !this.oauth.ready || this.controller) return;
     if (!scheduleAllows(config.schedule, new Date())) return;
     if (config.schedule.mode === "startup" ? this.startupAttempted : Date.now() - this.lastAttempt < config.schedule.intervalMinutes * 60000) return;
     await this.run();
   }
   async run(): Promise<ServiceState> {
     if (this.storageError || !this.store.config.enabled || this.controller) return this.state;
-    if (!this.store.config.recipient || !credentialsReady()) { this.refreshState(); return this.state; }
+    if (!this.store.config.recipient || !this.oauth.ready) { this.refreshState(); return this.state; }
     const controller = new AbortController();
     this.controller = controller;
     this.lastAttempt = Date.now();
@@ -143,7 +129,7 @@ export class BookingService {
   }
 
   private async sync(config: BookingServiceConfig, signal: AbortSignal): Promise<number> {
-    const token = await accessToken(signal);
+    const token = await this.oauth.accessToken(signal);
     const gmail = "https://gmail.googleapis.com/gmail/v1/users/me";
     const profile = await google<{ emailAddress: string }>(gmail + "/profile", token, signal);
     const scope = createHash("sha256").update(JSON.stringify([profile.emailAddress, config.recipient, config.calendarId])).digest("hex");

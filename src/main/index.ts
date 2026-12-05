@@ -65,12 +65,14 @@ import {
 import { AppUpdateService } from "./appUpdate.js";
 import { createTrayIcon } from "./trayIcon.js";
 import { BookingService } from "./bookingService.js";
+import { GoogleOAuth } from "./googleOAuth.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "../..");
 
 let mainWindow: BrowserWindow | null = null;
 let bookingService: BookingService | null = null;
+let googleOAuth: GoogleOAuth | null = null;
 let tray: Tray | null = null;
 let isQuitting = false;
 let isStorageInitialized = false;
@@ -173,6 +175,7 @@ function createMainWindow(): void {
 function beginQuit(): void {
   isQuitting = true;
   bookingService?.stop();
+  googleOAuth?.cancel();
   if (bridgeServer?.listening) {
     bridgeServer.close();
   }
@@ -347,7 +350,21 @@ if (!hasSingleInstanceLock) {
     }
 
     const activeDataProfile = getDataProfileInfo();
-    const services = new BookingService(activeDataProfile.storageDirectory);
+    const oauth = new GoogleOAuth(activeDataProfile.storageDirectory);
+    googleOAuth = oauth;
+    const services = new BookingService(activeDataProfile.storageDirectory, oauth);
+    ipcMain.handle("services:google-status", () => oauth.status);
+    ipcMain.handle("services:google-connect", async (_event, input) => {
+      const result = await oauth.connect(input);
+      services.connectionChanged();
+      return result;
+    });
+    ipcMain.handle("services:google-cancel", () => oauth.cancel());
+    ipcMain.handle("services:google-disconnect", async () => {
+      const pending = oauth.disconnect();
+      services.connectionChanged();
+      return await pending;
+    });
     bookingService = services;
     ipcMain.handle("services:list", () => services.list());
     ipcMain.handle("services:update-booking", (_event, config) => services.update(config));

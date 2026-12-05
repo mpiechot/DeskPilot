@@ -1456,3 +1456,7 @@ Next recommended step:
 - Added local main-process booking scheduler, Gmail header filtering, durable booking aggregation and Google Calendar upsert. No personal recipient or credentials are committed. Service remains disabled until configured locally.
 - Added parser/schedule tests and updated renderer smoke expectations. Full local build, lint, Electron smoke and live OAuth verification could not be executed from the remote GitHub editing environment; run them before packaging.
 - Next: verify on the actual touch display, configure OAuth in an isolated test calendar, confirm group booking/cancellation formats; later design keypad mapping and the reserved region.
+
+
+### Local OAuth staging
+- Added browser-based Desktop OAuth, PKCE, encrypted local credentials, connection settings and revoke/disconnect. No real account connected. Build and live verification remain open.

@@ -1,6 +1,6 @@
 import { Keyboard, Settings, Workflow } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { defaultBookingServiceConfig, type BookingServiceConfig, type ServiceState } from "../shared/services";
+import { defaultBookingServiceConfig, type BookingServiceConfig, type ServiceState, type GoogleConnection } from "../shared/services";
 
 const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -8,14 +8,19 @@ export function DesktopPilot() {
   const [services, setServices] = useState<ServiceState[]>([]);
   const [draft, setDraft] = useState<BookingServiceConfig | null>(null);
   const [busy, setBusy] = useState(false);
+  const [connection, setConnection] = useState<GoogleConnection | null>(null);
+  const [clientId, setClientId] = useState("");
+  const [clientSecret, setClientSecret] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
   const [error, setError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!window.deskPilot?.listServices) return;
+    const api = window.deskPilot;
+    if (!api?.listServices) return;
     let active = true;
     const refresh = () => {
-      void window.deskPilot.listServices().then((items) => {
+      void api.listServices().then((items) => {
         if (active) setServices(items);
       }).catch(() => { if (active) setError("Could not load services."); });
     };
@@ -25,7 +30,10 @@ export function DesktopPilot() {
   }, []);
 
   useEffect(() => {
-    if (draft && !dialog.current?.open) dialog.current?.showModal();
+    if (draft && !dialog.current?.open) {
+      dialog.current?.showModal();
+      void window.deskPilot?.googleConnection().then(setConnection).catch(() => setError("Could not load Google connection."));
+    }
   }, [draft]);
 
   function updateState(state: ServiceState) {
@@ -37,13 +45,31 @@ export function DesktopPilot() {
     setBusy(true);
     setError("");
     try {
-      updateState(await window.deskPilot.updateBookingService(config));
+      const api = window.deskPilot;
+      if (!api) throw new Error("Services require Electron.");
+      updateState(await api.updateBookingService(config));
       if (close) { dialog.current?.close(); setDraft(null); }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not save service.");
     } finally { setBusy(false); }
   }
 
+  async function connect() {
+    const api = window.deskPilot;
+    if (!api) return;
+    setAuthBusy(true); setError("");
+    try { setConnection(await api.connectGoogle({ clientId, clientSecret })); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "Google connection failed."); }
+    finally { setAuthBusy(false); setClientSecret(""); setClientId(""); }
+  }
+  async function disconnect() {
+    const api = window.deskPilot;
+    if (!api) return;
+    setAuthBusy(true); setError("");
+    try { setConnection(await api.disconnectGoogle()); }
+    catch { setError("Could not disconnect Google."); }
+    finally { setAuthBusy(false); }
+  }
   const service = services[0];
   return (
     <main className="desktopDashboard" data-pilot="desktop" aria-label="DesktopPilot">
@@ -77,9 +103,20 @@ export function DesktopPilot() {
       </section>
       <section className="desktopRegion desktopReserved" aria-label="Reserved area" />
       {draft ? (
-        <dialog ref={dialog} className="desktopServiceDialog" onClose={() => setDraft(null)}>
+        <dialog ref={dialog} className="desktopServiceDialog" aria-label="Service settings" onClose={() => { setDraft(null); setClientSecret(""); setClientId(""); void window.deskPilot?.cancelGoogle(); }}>
           <h2>Hobbyhimmel Calendar Sync</h2>
           <form onSubmit={(event) => { event.preventDefault(); void save(draft, true); }}>
+            <fieldset><legend>Local Google connection</legend>
+              <p>{connection?.connected ? "Connected: " + connection.account : "Not connected"}</p>
+              {connection?.connected ? <button type="button" disabled={authBusy} onClick={() => void disconnect()}>Disconnect Google</button> : <>
+                <p>Use your own Google Cloud Desktop OAuth client. Enable Gmail API and Calendar API first.</p>
+                <label>OAuth client ID<input value={clientId} onChange={(event) => setClientId(event.target.value)} autoComplete="off" disabled={authBusy} /></label>
+                <label>OAuth client secret<input type="password" value={clientSecret} onChange={(event) => setClientSecret(event.target.value)} autoComplete="off" disabled={authBusy} /></label>
+                <button type="button" disabled={authBusy || !clientId.trim() || !clientSecret.trim()} onClick={() => void connect()}>Connect Google in browser</button>
+                {authBusy ? <button type="button" onClick={() => void window.deskPilot?.cancelGoogle()}>Cancel sign-in</button> : null}
+              </>}
+              {connection?.message ? <p role="status">{connection.message}</p> : null}
+            </fieldset>
             <label>Exact recipient email
               <input type="email" required value={draft.recipient} onChange={(event) => setDraft({ ...draft, recipient: event.target.value })} />
             </label>
@@ -111,7 +148,7 @@ export function DesktopPilot() {
             <div className="desktopServiceDialogActions">
               <button type="button" disabled={busy || !service?.config.enabled || service.status === "running"} onClick={async () => {
                 setBusy(true); setError("");
-                try { updateState(await window.deskPilot.runBookingService()); }
+                try { const api = window.deskPilot; if (!api) throw new Error("Services require Electron."); updateState(await api.runBookingService()); }
                 catch { setError("Could not run service."); }
                 finally { setBusy(false); }
               }}>Run saved settings now</button>

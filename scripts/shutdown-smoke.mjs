@@ -57,6 +57,8 @@ async function boot({ saveError = null } = {}) {
     "./browserBridge.js": { startBrowserBridge: () => bridge },
     "./browserLauncher.js": {}, "./extensionInstall.js": {}, "./storageStartupFailure.js": {},
     "./trayIcon.js": { createTrayIcon: () => null },
+    "./bookingService.js": { BookingService: class { start() {} stop() {} connectionChanged() {} } },
+    "./googleOAuth.js": { GoogleOAuth: class { cancel() {} } },
     "./appUpdate.js": { AppUpdateService: class { checkAtStartup() {} } },
     "./windowSettings.js": {
       loadWindowPreferences: () => ({}), loadWindowBounds: () => ({}), resolveWindowBounds: () => ({}),

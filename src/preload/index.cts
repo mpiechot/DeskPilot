@@ -2,6 +2,10 @@ import { contextBridge, ipcRenderer } from "electron";
 import type { DeskPilotApi } from "../shared/deskPilotApi.js" with { "resolution-mode": "import" };
 
 const deskPilot: DeskPilotApi = {
+  googleConnection: () => ipcRenderer.invoke("services:google-status"),
+  connectGoogle: (input) => ipcRenderer.invoke("services:google-connect", input),
+  cancelGoogle: () => ipcRenderer.invoke("services:google-cancel"),
+  disconnectGoogle: () => ipcRenderer.invoke("services:google-disconnect"),
   listServices: () => ipcRenderer.invoke("services:list"),
   updateBookingService: (config) => ipcRenderer.invoke("services:update-booking", config),
   runBookingService: () => ipcRenderer.invoke("services:run-booking"),
