@@ -63,14 +63,6 @@ body {
   justify-self: center;
   width: 48px;
   min-height: 48px;
-  border: var(--theme-border-width) solid var(--theme-border-brand);
-  border-radius: var(--theme-radius-surface);
-  background: var(--theme-surface-brand);
-  box-shadow: var(--theme-shadow-brand);
-  color: var(--theme-color-text-accent-strong);
-  font-size: var(--theme-font-size-caption);
-  font-weight: var(--theme-font-weight-emphasis);
-  letter-spacing: var(--theme-letter-spacing-brand);
 }
 
 .pilotNavigationItems {

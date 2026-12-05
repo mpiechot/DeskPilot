@@ -1,5 +1,6 @@
 import { Info, Keyboard, Lightbulb, Settings } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import deskPilotBrandUrl from "../../browser-extension/icons/deskpilot-128.png?url";
 import {
   themeToCssCustomProperties,
   type ResolvedTheme,
@@ -53,7 +54,7 @@ export function ThemeIcon({ assetId }: { assetId: ThemeAssetId }) {
     return <BrowserPilotIcon />;
   }
 
-  return <span aria-hidden="true">DP</span>;
+  return <img src={deskPilotBrandUrl} alt="" width={48} height={48} />;
 }
 
 function PilotNavigationIcon({ id, assets }: { id: PilotId; assets: ThemeAssets }) {
@@ -213,10 +214,10 @@ export function DeskPilotShell({
           <div
             className={dataProfile.id === "productive" ? "pilotNavigationMeta pilotNavigationMeta-productive" : "pilotNavigationMeta"}
             data-shell-meta
-            aria-label={`DeskPilot version ${window.deskPilot?.version ?? "1.0.0"}, ${dataProfile.label} data profile`}
+            aria-label={`DeskPilot version ${window.deskPilot?.version ?? "1.1.0"}, ${dataProfile.label} data profile`}
           >
             <strong>DeskPilot</strong>
-            <span>v{window.deskPilot?.version ?? "1.0.0"}</span>
+            <span>v{window.deskPilot?.version ?? "1.1.0"}</span>
             <span>{dataProfile.label}</span>
           </div>
         </div>
